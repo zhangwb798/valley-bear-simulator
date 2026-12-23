@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+  <meta name="theme-color" content="#20352c">
+  <title>山谷入冬 · 狗熊模拟器</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="world" aria-label="实时三维山谷"></canvas>
+  <div class="vignette"></div>
+  <main id="menu">
+    <div class="mast"><i data-icon="paw"></i> 狗熊模拟器</div>
+    <div class="intro"><div class="eyeline">第三人称生存探索</div><h1>山谷入冬</h1><p>循着气味寻找食物，在山谷里养大一头熊。</p>
+    <button class="primary" id="play">进入山谷 <i data-icon="arrow"></i></button>
+    <button class="outline" id="slots">选择存档</button></div>
+  </main>
+  <section id="hud" hidden>
+    <div class="status"><i data-icon="paw"></i><div><b id="day"></b><div class="meters"><span title="生命"><i id="health"></i></span><span title="饱食"><i id="food"></i></span></div></div></div>
+    <button id="pause" aria-label="暂停"><i data-icon="pause"></i></button>
+    <div class="objective"><small>当前目标</small><b id="goal"></b><span id="info"></span></div>
+    <div id="marker"><span>◆</span><b></b></div>
+    <div id="message" role="status"></div>
+    <div id="keys">WASD 移动　拖动看四周　E 互动　Q 嗅闻　空格 掌击　Esc 暂停</div>
+    <div id="stick" aria-label="移动摇杆"><div></div></div>
+    <div id="actions"><button id="sniff"><i data-icon="scent"></i><span>嗅闻</span></button><button id="attack"><i data-icon="claw"></i><span>掌击</span></button><button id="bite" hidden>撕咬</button><button id="dash" hidden>突进</button><button id="use" class="act">互动</button></div>
+  </section>
+  <div id="dialog" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><h2 id="dialogTitle"></h2><div id="dialogBody"></div></section></div>
+  <div id="error" hidden></div>
+  <script src="render.js"></script><script src="game.js"></script>
+</body></html>
