@@ -2,6 +2,12 @@
 
 一个面向手机横屏的第三人称 3D 狗熊生存 Demo。玩家可以在同一存档里觅食、过夜、成长、结伴和养育幼崽。山谷和动物模型在浏览器中用原生 WebGL 绘制，所有运行文件都在 `docs/` 中。
 
+## 棕熊模型
+
+用 Blender 打开 `art/Brown Bear.blend` 可以查看连续体表、分层毛束、面部细节和骨架。动作编辑器里有 Idle、Walk 和 Strike 三个动作。桌面和手机使用同一套模型，游戏端通过 GPU 骨骼蒙皮播放动作。
+
+模型的生成与游戏资源导出脚本为 `art/build_bear.py`。在项目根目录运行 `blender --background --factory-startup --python art/build_bear.py` 会重新生成源文件和 `docs/assets/brown-bear.js`。
+
 ## 打开试玩
 
 电脑上用 Edge 或 Chrome 打开 `docs/index.html` 即可离线游玩。首次进入时先走近浆果丛，摘一份浆果，跟随洞口标记回家。点“巢穴”存粮，再次互动并休息即可长大。

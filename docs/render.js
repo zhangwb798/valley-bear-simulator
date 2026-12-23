@@ -1,4 +1,4 @@
-/* Original low-poly meshes. Static scenery is uploaded once; moving animals share a draw call. */
+/* The valley and boars use procedural geometry. Bears use the Blender character rig. */
 "use strict";
 const Valley = (() => {
   const canvas=document.querySelector("#world");
@@ -97,10 +97,10 @@ const Valley = (() => {
   const staticBuffer=gl.createBuffer(),staticCount=verts.length/6;
   gl.bindBuffer(gl.ARRAY_BUFFER,staticBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
   verts=[];const movingBuffer=gl.createBuffer();
-  function animal(x,z,yaw,size,walk,time,type,action=0){
-    const boar=type==="boar"||type==="boss",cub=type==="cub",female=type==="mate";
-    const coat=boar?(type==="boss"?"#4d4745":"#715c4d"):female?"#a17a4f":cub?"#ac7f53":"#845a3f";
-    const dark=boar?"#534941":"#624734",snout=boar?"#956e5b":"#bd9063";
+  const drawBears=makeBrownBearRenderer(gl,BrownBearAsset);
+  function boar(x,z,yaw,size,walk,time,type){
+    const coat=type==="boss"?"#4d4745":"#715c4d";
+    const dark="#534941",snout="#956e5b";
     const ground=height(x,z),step=Math.sin(time*9)*walk;
     transform=[x,ground+.035+Math.abs(step)*.047,z,Math.cos(yaw),Math.sin(yaw),size];
     ball(0,.055,0,.74,.055,1.20,"#777d55",10,3);
@@ -110,17 +110,16 @@ const Valley = (() => {
       ball(side*.44,.14,.64*end+stride*.23+.09,.245,.16,.31,dark,7,3);
     }
     ball(0,.99,-.27,.69,.7,1.04,coat,11,6);
-    ball(0,1.19,.42,.73,boar?.66:.82,.78,coat,11,6);
-    const reach=Math.sin(action*Math.PI)*.30,hy=(boar?1.16:1.54)-reach*.28;
-    ball(0,hy,1.02+reach,boar?.45:.57,boar?.43:.55,.61,coat,10,5);
+    ball(0,1.19,.42,.73,.66,.78,coat,11,6);
+    const hy=1.16;
+    ball(0,hy,1.02,.45,.43,.61,coat,10,5);
     for(const side of [-1,1]){
-      if(boar)cone(side*.31,hy+.26,1,.19,.35,dark,5,side*.08);
-      else {ball(side*.37,hy+.41,1.03+reach,.188,.214,.145,dark,8,5);ball(side*.37,hy+.42,1.12+reach,.113,.13,.067,coat,7,4)}
-      ball(side*.33,hy+.08,1.45+reach,.069,.072,.058,"#2b2822",7,4);
-      if(boar)cone(side*.22,hy-.15,1.65+reach,.085,.25,"#e2d2a9",6,side*.08);
+      cone(side*.31,hy+.26,1,.19,.35,dark,5,side*.08);
+      ball(side*.33,hy+.08,1.45,.069,.072,.058,"#2b2822",7,4);
+      cone(side*.22,hy-.15,1.65,.085,.25,"#e2d2a9",6,side*.08);
     }
-    ball(0,hy-.12,1.52+reach,boar?.26:.315,.23,.32,snout,9,4);
-    ball(0,hy-.07,1.78+reach,.2,.13,.13,boar?"#78574c":"#332e28",8,4);
+    ball(0,hy-.12,1.52,.26,.23,.32,snout,9,4);
+    ball(0,hy-.07,1.78,.2,.13,.13,"#78574c",8,4);
     ball(0,1,-1.23,.19,.21,.23,dark,7,4);
     transform=null;
   }
@@ -153,19 +152,23 @@ const Valley = (() => {
       }
       vp=camera([s.x+Math.sin(a)*dist*fraction,y+(1.27+(v.lift-1.27)*fraction)*growth,s.z+Math.cos(a)*dist*fraction],[s.x,y+1.27*growth,s.z],w/h);
     }
-    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(vpLoc,false,vp);gl.uniform1f(duskLoc,clamp((s.elapsed-65)/45,0,1));draw(staticBuffer,staticCount);
-    verts=[];animal(ax,az,menu?-.75:s.yaw,growth,v.walk,t,"bear",v.action);
-    if(s.pigHP>0)animal(s.px,s.pz,s.pyaw,.77,v.pigWalk,t,"boar");
-    if(v.level>=4&&!s.bossWon)animal(s.bx,s.bz,s.byaw,1.22,v.bossWalk,t,"boss");
-    if(v.level>=3){const at=s.partner?[home[0]+2.7,home[1]-.4]:(s.trust===2?[s.mx,s.mz]:mate);animal(at[0],at[1],s.trust===2?Math.atan2(s.x-at[0],s.z-at[1]):1,.94,s.trust===2&&!s.partner?.65:0,t,"mate")}
-    if(s.cub)animal(home[0]+1.3,home[1]-1.4,.5,.47,0,t,"cub");
+    const dusk=clamp((s.elapsed-65)/45,0,1);
+    gl.useProgram(program);gl.enableVertexAttribArray(ap);gl.enableVertexAttribArray(ac);
+    gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.uniformMatrix4fv(vpLoc,false,vp);gl.uniform1f(duskLoc,dusk);draw(staticBuffer,staticCount);
+    const bears=[{x:ax,z:az,yaw:menu?-.51:s.yaw,size:growth,walk:v.walk,action:v.action,role:"player"}];
+    verts=[];
+    if(s.pigHP>0)boar(s.px,s.pz,s.pyaw,.77,v.pigWalk,t,"boar");
+    if(v.level>=4&&!s.bossWon)boar(s.bx,s.bz,s.byaw,1.22,v.bossWalk,t,"boss");
+    if(v.level>=3){const at=s.partner?[home[0]+2.7,home[1]-.4]:(s.trust===2?[s.mx,s.mz]:mate);bears.push({x:at[0],z:at[1],yaw:s.trust===2?Math.atan2(s.x-at[0],s.z-at[1]):1,size:.94,walk:s.trust===2&&!s.partner?.65:0,action:0,role:"mate"})}
+    if(s.cub)bears.push({x:home[0]+1.3,z:home[1]-1.4,yaw:.5,size:.47,walk:0,action:0,role:"cub"});
     if(s.berries>0)for(let i=0;i<18;i++){let x=berry[0]+Math.sin(i*1.73)*.93,z=berry[1]+Math.cos(i*2.89)*.85;ball(x,height(x,z)+.72+.17*Math.sin(i),z,.095,.10,.095,"#a34438",5,3)}
     const fx=fish[0]+Math.sin(t*1.3)*.86,fz=fish[1]+Math.cos(t*.9)*.55;
     ball(fx,-.18,fz,.15,.08,.42,"#546f6b",7,3);
     for(let j=0;j<2;j++){let r=.35+((t*.45+j*.5)%1);for(let i=0;i<14;i++){const a=i*TAU/14,b=(i+1)*TAU/14;tri([fx+Math.sin(a)*r,-.21,fz+Math.cos(a)*r*.6],[fx+Math.sin(b)*r,-.21,fz+Math.cos(b)*r*.6],[fx+Math.sin(a)*(r+.045),-.21,fz+Math.cos(a)*(r+.045)*.6],"#d0e2c4")}}
-    if(s.carry){const q=s.carry==="鱼";ball(s.x+Math.sin(s.yaw)*1.75*growth,y+1.28*growth,s.z+Math.cos(s.yaw)*1.75*growth,q?.38:.18,.14,.19,q?"#9ec1ad":"#a54638",7,4)}
+    if(s.carry){const q=s.carry==="鱼";ball(s.x+Math.sin(s.yaw)*1.91*growth,y+1.09*growth,s.z+Math.cos(s.yaw)*1.91*growth,q?.38:.18,.14,.19,q?"#9ec1ad":"#a54638",7,4)}
     if(v.scent>0&&v.target){const [tx,tz]=v.target;for(let i=1;i<=12;i++){const k=((i/12+t*.32)%1),x=s.x+(tx-s.x)*k,z=s.z+(tz-s.z)*k;ball(x,height(x,z)+.45+Math.sin(k*11+t)*.16,z,.11,.07,.11,"#f6d572",5,3)}}
     gl.bindBuffer(gl.ARRAY_BUFFER,movingBuffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.DYNAMIC_DRAW);draw(movingBuffer,verts.length/6);
+    drawBears(bears,vp,t,dusk,height);
   }
   return {frame,project,height,spots,clamp,blocked};
 })();
